@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1161: Cuckoo Centrifuge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="stageContainer" class="stage-container">
+      <!-- 1280x720 Logical Game Canvas -->
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="G1161: Cuckoo Centrifuge Game Canvas"></canvas>
+
+      <!-- Loading Transition Overlay -->
+      <div id="loadingOverlay" class="overlay overlay-loading active" role="status" aria-live="polite">
+        <div class="loading-card brass-panel">
+          <div class="loading-gear-wrap" aria-hidden="true">
+            <div class="css-gear gear-lg"></div>
+            <div class="css-gear gear-sm"></div>
+          </div>
+          <h2 class="steampunk-title">CALIBRATING CHRONOMETER</h2>
+          <p class="loading-sub">Winding mainspring &amp; balancing density drums...</p>
+          <div class="loading-bar-track">
+            <div id="loadingProgressBar" class="loading-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="menuOverlay" class="overlay overlay-menu" role="dialog" aria-label="Main Menu">
+        <div class="menu-frame brass-panel">
+          <div class="rivet tl"></div><div class="rivet tr"></div>
+          <div class="rivet bl"></div><div class="rivet br"></div>
+
+          <div class="menu-header">
+            <div class="serial-badge">HOROLOGICAL APPARATUS № G1161</div>
+            <h1 class="game-title">G1161: CUCKOO CENTRIFUGE</h1>
+            <p class="game-subtitle">Clockmaker's Attic Density Separation &amp; Thermal Logic</p>
+          </div>
+
+          <div class="menu-emblem" aria-hidden="true">
+            <div class="pendulum-arm">
+              <div class="pendulum-rod"></div>
+              <div class="pendulum-bob"></div>
+            </div>
+            <div class="emblem-ring">
+              <span class="ore-dot cu">Cu</span>
+              <span class="ore-dot ag">Ag</span>
+              <span class="ore-dot au">Au</span>
+            </div>
+          </div>
+
+          <nav class="menu-buttons" aria-label="Main Navigation">
+            <button id="btnStartGame" class="brass-btn primary" type="button">
+              <span class="btn-icon">⚙</span> Start Game
+            </button>
+            <button id="btnLevelSelect" class="brass-btn" type="button">
+              <span class="btn-icon">◈</span> Level Selection
+            </button>
+            <button id="btnHowToPlay" class="brass-btn" type="button">
+              <span class="btn-icon">?</span> How to Play
+            </button>
+            <button id="btnSettings" class="brass-btn" type="button">
+              <span class="btn-icon">♫</span> Settings
+            </button>
+            <button id="btnCredits" class="brass-btn" type="button">
+              <span class="btn-icon">✦</span> Credits
+            </button>
+          </nav>
+
+          <div class="menu-footer">
+            <span>Mouse &amp; Keyboard Supported</span>
+            <span class="sep">•</span>
+            <span id="menuSaveSummary">Progress: 1/5 Levels Unlocked</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Overlay -->
+      <div id="levelSelectOverlay" class="overlay overlay-modal" role="dialog" aria-label="Level Selection">
+        <div class="modal-card wide brass-panel">
+          <div class="modal-header">
+            <h2 class="steampunk-title">SELECT WORKSHOP STAGE</h2>
+            <button id="btnLevelSelectBack" class="brass-btn small" type="button">← Back</button>
+          </div>
+          <div id="levelGrid" class="level-grid"></div>
+        </div>
+      </div>
+
+      <!-- How to Play Overlay -->
+      <div id="howToPlayOverlay" class="overlay overlay-modal" role="dialog" aria-label="How to Play">
+        <div class="modal-card wide brass-panel">
+          <div class="modal-header">
+            <h2 class="steampunk-title">CLOCKMAKER'S FIELD MANUAL</h2>
+            <button id="btnHowToPlayClose" class="brass-btn small" type="button">✕ Close</button>
+          </div>
+          <div class="manual-grid">
+            <section class="manual-section">
+              <h3>1. Centrifugal Separation Physics</h3>
+              <p>
+                Each drum spins mixed ores using centrifugal acceleration (<code>a = ω² · r</code>).
+                Higher-density ores migrate farther outward than lighter ores at the same speed:
+              </p>
+              <ul class="ore-legend-list">
+                <li><span class="tag cu">Cu</span> <strong>Copper Ore (Low Density):</strong> Settles in the <em>Inner</em> collector ring.</li>
+                <li><span class="tag ag">Ag</span> <strong>Silver Ore (Medium Density):</strong> Settles in the <em>Middle</em> collector ring.</li>
+                <li><span class="tag au">Au</span> <strong>Gold Ore (High Density):</strong> Settles in the <em>Outer</em> collector ring.</li>
+              </ul>
+              <p class="tip-note">
+                Spin within the green <strong>Optimal RPM Zone</strong>! Too slow causes Gold to fall short;
+                too fast flings Copper into outer rings and reduces your score.
+              </p>
+            </section>
+
+            <section class="manual-section">
+              <h3>2. Thermal Cycles &amp; Cuckoo Weights</h3>
+              <p>
+                <strong>Thermal Expansion (Hot):</strong> The drum widens and viscosity drops — <em>lower</em> your RPM to compensate.
+              </p>
+              <p>
+                <strong>Thermal Contraction (Cold):</strong> The drum shrinks and friction rises — <em>raise</em> your RPM to compensate.
+              </p>
+              <p>
+                <strong>Cuckoo Weights:</strong> Swinging brass weights temporarily block mechanical collector routes.
+                Watch the amber warning chimes and pause or slow your drum before ores collide with a blocked chute!
+              </p>
+            </section>
+
+            <section class="manual-section full-span">
+              <h3>3. Controls</h3>
+              <div class="controls-grid">
+                <div><strong>Click Centrifuge / 1, 2, 3 / Tab:</strong> Select active node</div>
+                <div><strong>Drag Slider or A / D (← / →):</strong> Adjust drum RPM</div>
+                <div><strong>Start/Stop Button or Space:</strong> Start / Stop drum</div>
+                <div><strong>CW/CCW Button or R:</strong> Reverse rotation direction</div>
+                <div><strong>P or Esc:</strong> Pause / Resume</div>
+                <div><strong>Shift + R:</strong> Instant Restart level</div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div id="settingsOverlay" class="overlay overlay-modal" role="dialog" aria-label="Settings">
+        <div class="modal-card brass-panel">
+          <div class="modal-header">
+            <h2 class="steampunk-title">WORKSHOP SETTINGS</h2>
+            <button id="btnSettingsClose" class="brass-btn small" type="button">✕ Close</button>
+          </div>
+          <div class="settings-body">
+            <div class="setting-row">
+              <label for="volumeSlider">Master Audio Volume <span id="volumeValueLabel" class="mono">75%</span></label>
+              <input id="volumeSlider" type="range" min="0" max="100" value="75" />
+            </div>
+            <div class="setting-row inline">
+              <label for="muteCheckbox">Mute All Clockwork Audio</label>
+              <input id="muteCheckbox" type="checkbox" />
+            </div>
+            <div class="setting-row inline">
+              <label for="tutorialHintsCheckbox">Show Live Physics Hints</label>
+              <input id="tutorialHintsCheckbox" type="checkbox" checked />
+            </div>
+            <hr class="brass-divider" />
+            <div class="setting-row inline">
+              <div>
+                <strong>Reset Workshop Progress</strong>
+                <p class="muted-text">Clears unlocked levels, stars, and high scores.</p>
+              </div>
+              <button id="btnResetProgress" class="brass-btn danger small" type="button">Reset Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits Overlay -->
+      <div id="creditsOverlay" class="overlay overlay-modal" role="dialog" aria-label="Credits">
+        <div class="modal-card brass-panel">
+          <div class="modal-header">
+            <h2 class="steampunk-title">ATELIER CREDITS</h2>
+            <button id="btnCreditsClose" class="brass-btn small" type="button">✕ Close</button>
+          </div>
+          <div class="credits-body">
+            <p class="credit-title">G1161: Cuckoo Centrifuge</p>
+            <p>A steampunk mechanical logic puzzle built with HTML5 Canvas, CSS3, and Vanilla ES6 JavaScript.</p>
+            <div class="credits-list">
+              <div><span>Game Design &amp; Physics</span><strong>Clockwork Atelier Engineering</strong></div>
+              <div><span>Procedural Audio</span><strong>Web Audio API Harmonic Synth</strong></div>
+              <div><span>Visual Craft</span><strong>2D Canvas Brass &amp; Timber Engine</strong></div>
+              <div><span>Edition</span><strong>Release v1.0 (G1161)</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="overlay overlay-modal" role="dialog" aria-label="Game Paused">
+        <div class="modal-card compact brass-panel">
+          <h2 class="steampunk-title">MECHANISM PAUSED</h2>
+          <p class="muted-text">Chronometer and centrifuge rotors frozen.</p>
+          <div class="stack-buttons">
+            <button id="btnResume" class="brass-btn primary" type="button">▶ Resume</button>
+            <button id="btnPauseRestart" class="brass-btn" type="button">↻ Restart Level</button>
+            <button id="btnPauseSettings" class="brass-btn" type="button">♫ Settings</button>
+            <button id="btnPauseLevelSelect" class="brass-btn" type="button">◈ Level Select</button>
+            <button id="btnPauseMainMenu" class="brass-btn" type="button">⌂ Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="levelCompleteOverlay" class="overlay overlay-modal" role="dialog" aria-label="Level Complete">
+        <div class="modal-card brass-panel">
+          <div class="serial-badge" id="completeLevelLabel">STAGE 1 CALIBRATED</div>
+          <h2 class="steampunk-title">SEPARATION COMPLETE!</h2>
+          <div id="completeStars" class="stars-display" aria-label="Stars earned">★★★</div>
+          <div id="completeScoreBreakdown" class="score-breakdown"></div>
+          <div class="action-row">
+            <button id="btnNextLevel" class="brass-btn primary" type="button">Next Level →</button>
+            <button id="btnReplayLevel" class="brass-btn" type="button">↻ Replay</button>
+            <button id="btnCompleteMenu" class="brass-btn" type="button">⌂ Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameOverOverlay" class="overlay overlay-modal" role="dialog" aria-label="Game Over">
+        <div class="modal-card compact brass-panel danger-frame">
+          <div class="serial-badge danger">MECHANICAL FAILURE</div>
+          <h2 class="steampunk-title">CENTRIFUGE HALTED</h2>
+          <p id="gameOverReason" class="gameover-reason">The clockwork timer expired before sorting finished.</p>
+          <div id="gameOverStats" class="score-breakdown compact"></div>
+          <div class="action-row">
+            <button id="btnRetry" class="brass-btn primary" type="button">↻ Retry</button>
+            <button id="btnGameOverMenu" class="brass-btn" type="button">⌂ Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victoryOverlay" class="overlay overlay-modal" role="dialog" aria-label="Victory">
+        <div class="modal-card brass-panel victory-frame">
+          <div class="serial-badge gold">MASTER HOROLOGIST</div>
+          <h2 class="steampunk-title">ATTIC MASTERWORK COMPLETE!</h2>
+          <p class="victory-sub">
+            All five cuckoo centrifuge stages calibrated. Every ore ring gleams in perfect harmonic balance!
+          </p>
+          <div id="victoryStars" class="stars-display">★★★</div>
+          <div id="victoryStats" class="score-breakdown"></div>
+          <div class="action-row">
+            <button id="btnVictoryReplay" class="brass-btn primary" type="button">↻ Replay Stage 5</button>
+            <button id="btnVictoryLevelSelect" class="brass-btn" type="button">◈ All Levels</button>
+            <button id="btnVictoryMenu" class="brass-btn" type="button">⌂ Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Node / Test artifacts
+node_modules/
+coverage/
+test-results/
+playwright-report/
