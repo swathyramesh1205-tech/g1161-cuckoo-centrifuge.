@@ -329,20 +329,23 @@ export class GameEngine {
         this.effects.emitSparks(x, y, '#ef4444', 10, 95);
         this.effects.emitPopup(x, y - 10, `-${penalty} MIS-SORT`, '#f87171');
       } else if (event === 'CUCKOO_COLLISION') {
-        this.cuckooCollisions += 1;
-        const penalty = 35;
-        this.penaltyTotal += penalty;
-        this.score = Math.max(0, this.baseScore - this.penaltyTotal);
-        this.integrity = Math.max(0, this.integrity - 16);
+        const now = this.elapsedTime;
+        const lastHit = centrifuge._lastCuckooHitTime ?? -10;
         centrifuge.triggerJam(0.55);
 
-        if (this.warnCooldown <= 0) {
+        if (now - lastHit >= 1.1) {
+          centrifuge._lastCuckooHitTime = now;
+          this.cuckooCollisions += 1;
+          const penalty = 35;
+          this.penaltyTotal += penalty;
+          this.score = Math.max(0, this.baseScore - this.penaltyTotal);
+          this.integrity = Math.max(0, this.integrity - 12);
+
           this.effects.sound.playCollision();
-          this.warnCooldown = 0.35;
+          this.effects.triggerShake(7);
+          this.effects.emitSparks(x, y, '#fbbf24', 18, 160);
+          this.effects.emitPopup(x, y - 14, 'CUCKOO JAM! -12%', '#ef4444');
         }
-        this.effects.triggerShake(7);
-        this.effects.emitSparks(x, y, '#fbbf24', 18, 160);
-        this.effects.emitPopup(x, y - 14, 'CUCKOO JAM! -16%', '#ef4444');
       } else if (event === 'WRONG_DIRECTION') {
         if (this.warnCooldown <= 0) {
           this.effects.sound.playMisSort();

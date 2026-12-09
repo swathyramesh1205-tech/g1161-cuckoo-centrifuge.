@@ -73,6 +73,7 @@ export class OreParticle {
     this.dragFactor = 0.72 + Math.random() * 0.68;
     this.status = 'DRUM'; // DRUM | SEPARATING | COLLECTED | REBOUNDING
     this.reboundTimer = 0;
+    this.misSortCooldown = 0;
     this.seed = Math.random() * 100;
   }
 }

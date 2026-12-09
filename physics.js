@@ -130,16 +130,20 @@ export function stepParticlePhysics(particle, centrifuge, thermalState, cuckooSy
   // Rebounding particles return quickly back into the central drum
   if (particle.status === 'REBOUNDING') {
     particle.reboundTimer -= dt;
-    const targetR = drumR * particle.homeNorm;
+    const targetR = drumR * Math.min(particle.homeNorm, 0.55);
     const nextR = lerp(dist, targetR, Math.min(1, dt * 5.5));
     theta += (omega * 0.55) * dt;
     particle.x = cx + Math.cos(theta) * nextR;
     particle.y = cy + Math.sin(theta) * nextR;
     particle.rotation += omega * dt;
-    if (particle.reboundTimer <= 0 || nextR <= drumR * 0.85) {
+    if (particle.reboundTimer <= 0 && nextR <= drumR * 0.65) {
       particle.status = 'DRUM';
     }
     return { event: null };
+  }
+
+  if (particle.misSortCooldown > 0) {
+    particle.misSortCooldown = Math.max(0, particle.misSortCooldown - dt);
   }
 
   // Tangential swirl driven by drum angular velocity and viscous coupling
@@ -239,7 +243,11 @@ export function stepParticlePhysics(particle, centrifuge, thermalState, cuckooSy
     } else if (landedRing !== -1) {
       // Wrong collector ring or overshot outer wall! Rebound back to drum & penalize
       particle.status = 'REBOUNDING';
-      particle.reboundTimer = 0.85;
+      particle.reboundTimer = 1.35;
+      if (particle.misSortCooldown > 0) {
+        return { event: null };
+      }
+      particle.misSortCooldown = 1.8;
       return {
         event: 'MIS_SORTED',
         landedRing,
