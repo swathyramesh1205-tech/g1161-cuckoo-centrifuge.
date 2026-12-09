@@ -70,6 +70,7 @@ export class OreParticle {
     this.rotation = angle;
     this.radius = radius || (typeKey === 'copper' ? 6.5 : typeKey === 'silver' ? 7.2 : 8.0);
     this.homeNorm = homeNorm;
+    this.dragFactor = 0.72 + Math.random() * 0.68;
     this.status = 'DRUM'; // DRUM | SEPARATING | COLLECTED | REBOUNDING
     this.reboundTimer = 0;
     this.seed = Math.random() * 100;

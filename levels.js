@@ -64,8 +64,8 @@ export const LEVELS = [
       ambientTemp: 22,
       minTemp: 6,
       maxTemp: 44,
-      cyclePeriod: 24,
-      phaseOffset: 0.3,
+      cyclePeriod: 16,
+      phaseOffset: 0.4,
     },
     auxiliaryNodes: [
       { x: 305, y: 332, label: 'Steam Boiler', connectedTo: 'A' },
@@ -220,10 +220,10 @@ export const LEVELS = [
         targetY: 346,
         blockedAngleCenter: 0, // Right arc of West rotor
         blockedHalfArc: 0.65,
-        cycleDuration: 8.4,
+        cycleDuration: 7.4,
         warningDuration: 1.5,
         blockDuration: 2.2,
-        phaseOffset: 1.2,
+        phaseOffset: 2.4,
       },
       {
         id: 'cuckoo_east',
@@ -235,10 +235,10 @@ export const LEVELS = [
         targetY: 346,
         blockedAngleCenter: Math.PI, // Left arc of East rotor
         blockedHalfArc: 0.65,
-        cycleDuration: 9.6,
+        cycleDuration: 8.6,
         warningDuration: 1.5,
         blockDuration: 2.2,
-        phaseOffset: 5.0,
+        phaseOffset: 5.2,
       },
     ],
     tutorialSteps: [
@@ -261,8 +261,8 @@ export const LEVELS = [
       ambientTemp: 22,
       minTemp: 6,
       maxTemp: 45,
-      cyclePeriod: 26,
-      phaseOffset: 0.0,
+      cyclePeriod: 18,
+      phaseOffset: 0.2,
     },
     auxiliaryNodes: [],
     centrifuges: [

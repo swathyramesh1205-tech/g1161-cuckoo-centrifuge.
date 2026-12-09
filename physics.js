@@ -148,6 +148,15 @@ export function stepParticlePhysics(particle, centrifuge, thermalState, cuckooSy
   const tangentialOmega = omega * swirlCoupling;
   theta += tangentialOmega * dt;
 
+  // When the rotor is stopped or braking, viscous baffles hold suspended particles from falling back inward
+  if (!centrifuge.isRunning || Math.abs(omega) < 1.0) {
+    particle.x = cx + Math.cos(theta) * dist;
+    particle.y = cy + Math.sin(theta) * dist;
+    particle.vx = 0;
+    particle.vy = 0;
+    return { event: null };
+  }
+
   // Actual centrifugal acceleration: a_c = omega^2 * r
   const aCentrifugal = computeCentrifugalAcceleration(omega, dist);
   const targetNorm = computeTargetNormRadius(particle.density, omega, effectiveK);
@@ -155,8 +164,11 @@ export function stepParticlePhysics(particle, centrifuge, thermalState, cuckooSy
 
   // Radial force proportional to centrifugal acceleration & difference from equilibrium
   const radialError = targetR - dist;
-  const accelGain = (0.35 + (aCentrifugal / Math.max(drumR * 40, 1)) * 0.85) / (0.6 + particle.mass * 0.18);
-  const radialVel = radialError * clamp(accelGain * 4.2, 0.8, 4.6);
+  const dragScale = particle.dragFactor || 1.0;
+  const accelGain =
+    (0.24 + (aCentrifugal / Math.max(drumR * 48, 1)) * (0.32 + particle.density * 0.08)) /
+    ((0.72 + particle.mass * 0.09) * dragScale);
+  const radialVel = radialError * clamp(accelGain * 0.58, 0.22, 0.72);
 
   let nextR = dist + radialVel * dt;
   // Subtle harmonic jitter inside the drum when spinning
@@ -209,11 +221,12 @@ export function stepParticlePhysics(particle, centrifuge, thermalState, cuckooSy
   particle.vy = Math.cos(theta) * tangentialOmega * nextR;
   particle.rotation += (omega * 0.9 + radialVel * 0.02) * dt;
 
-  // Evaluate ring capture once particle settles near its radial equilibrium outside the drum
+  // Evaluate ring capture once drum is near its target speed and particle settles at equilibrium
+  const speedSettled = Math.abs(centrifuge.actualRPM - centrifuge.targetRPM) <= 4.5;
   const settledClose = Math.abs(targetR - nextR) < drumR * 0.09;
   const overshotOuter = nextNorm >= RING_BOUNDS[2].maxNorm + 0.03;
 
-  if ((nextNorm >= RING_BOUNDS[0].minNorm && settledClose && Math.abs(omega) > 1.2) || overshotOuter) {
+  if ((speedSettled && nextNorm >= RING_BOUNDS[0].minNorm && settledClose && Math.abs(omega) > 1.2) || overshotOuter) {
     const landedRing = getRingIndexForNormRadius(nextNorm);
     if (landedRing === particle.ringIndex) {
       particle.status = 'COLLECTED';
