@@ -70,8 +70,10 @@ export class ControlsManager {
 
     this._onKeyDown = (e) => this.handleKeyDown(e);
     this._onKeyUp = (e) => this.handleKeyUp(e);
+    this._onWheel = (e) => this.handleWheel(e);
 
     this.canvas.addEventListener('mousedown', this._onMouseDown);
+    this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
     window.addEventListener('mousemove', this._onMouseMove);
     window.addEventListener('mouseup', this._onMouseUp);
 
@@ -85,6 +87,7 @@ export class ControlsManager {
 
   destroy() {
     this.canvas.removeEventListener('mousedown', this._onMouseDown);
+    this.canvas.removeEventListener('wheel', this._onWheel);
     window.removeEventListener('mousemove', this._onMouseMove);
     window.removeEventListener('mouseup', this._onMouseUp);
     this.canvas.removeEventListener('touchstart', this._onTouchStart);
@@ -260,6 +263,18 @@ export class ControlsManager {
 
   handlePointerUp() {
     this.isDraggingSlider = false;
+  }
+
+  handleWheel(e) {
+    if (this.engine.state !== 'PLAYING') return;
+    const active = this.engine.getSelectedCentrifuge();
+    if (!active) return;
+
+    e.preventDefault();
+    this.engine.effects.sound.unlock();
+    const step = e.shiftKey ? 1 : 2;
+    const dir = e.deltaY < 0 ? 1 : -1;
+    active.adjustRPM(dir * step);
   }
 
   handleKeyDown(e) {
