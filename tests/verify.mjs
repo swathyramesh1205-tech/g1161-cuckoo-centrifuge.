@@ -71,7 +71,7 @@ for (const lvl of LEVELS) {
   let collisions = 0;
   const dt = 1 / 60;
 
-  for (let step = 0; step < 60 * 35; step++) {
+  for (let step = 0; step < 60 * 55; step++) {
     tSys.update(dt);
     const tSnap = tSys.getStateSnapshot();
     cSys.update(dt);
