@@ -265,6 +265,16 @@ export class GameEngine {
     if (thermalEvent.phaseChanged) {
       this.effects.sound.playThermalShift(thermalEvent.newPhase === THERMAL_PHASES.EXPANSION);
     }
+    if (thermalState.enabled && thermalState.phase !== THERMAL_PHASES.STABLE && Math.random() < dt * 4.5) {
+      const cSample = this.centrifuges[Math.floor(Math.random() * this.centrifuges.length)];
+      if (cSample) {
+        this.effects.emitThermalVapor(
+          cSample.x,
+          cSample.y - cSample.currentRadius * 0.85,
+          thermalState.phase === THERMAL_PHASES.EXPANSION
+        );
+      }
+    }
 
     // 2. Update Centrifuges & ambient hum
     let totalRPM = 0;

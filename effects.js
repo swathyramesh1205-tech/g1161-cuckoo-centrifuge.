@@ -182,6 +182,7 @@ export class EffectsSystem {
     this.sound = new SoundFX();
     this.sparks = [];
     this.popups = [];
+    this.vapors = [];
     this.dustMotes = [];
     this.screenShake = 0;
 
@@ -200,7 +201,21 @@ export class EffectsSystem {
   resetGameplayFX() {
     this.sparks = [];
     this.popups = [];
+    this.vapors = [];
     this.screenShake = 0;
+  }
+
+  emitThermalVapor(x, y, isHot) {
+    this.vapors.push({
+      x: x + (Math.random() - 0.5) * 32,
+      y: y + (Math.random() - 0.5) * 16,
+      vx: (Math.random() - 0.5) * 16,
+      vy: isHot ? -28 - Math.random() * 18 : 14 + Math.random() * 14,
+      r: isHot ? 6 + Math.random() * 6 : 2.5 + Math.random() * 2.5,
+      isHot,
+      life: 0.9,
+      maxLife: 0.9,
+    });
   }
 
   emitSparks(x, y, color = '#fbbf24', count = 12, speed = 130) {
@@ -280,6 +295,17 @@ export class EffectsSystem {
         this.popups.splice(i, 1);
       }
     }
+
+    for (let i = this.vapors.length - 1; i >= 0; i--) {
+      const v = this.vapors[i];
+      v.x += v.vx * dt;
+      v.y += v.vy * dt;
+      if (v.isHot) v.r += 7 * dt;
+      v.life -= dt;
+      if (v.life <= 0) {
+        this.vapors.splice(i, 1);
+      }
+    }
   }
 
   render(ctx) {
@@ -289,6 +315,16 @@ export class EffectsSystem {
       ctx.fillStyle = `rgba(253, 224, 130, ${m.alpha})`;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Thermal steam & frost vapors
+    for (const v of this.vapors) {
+      const alpha = clamp(v.life / v.maxLife, 0, 1) * (v.isHot ? 0.28 : 0.65);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = v.isHot ? '#fdba74' : '#bae6fd';
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
