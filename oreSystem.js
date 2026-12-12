@@ -74,6 +74,7 @@ export class OreParticle {
     this.status = 'DRUM'; // DRUM | SEPARATING | COLLECTED | REBOUNDING
     this.reboundTimer = 0;
     this.misSortCooldown = 0;
+    this.trail = [];
     this.seed = Math.random() * 100;
   }
 }
@@ -144,6 +145,16 @@ export class OreSystem {
       if (!centrifuge) continue;
 
       const result = stepParticlePhysics(p, centrifuge, thermalState, cuckooSystem, dt);
+
+      if (p.status === 'SEPARATING' || p.status === 'REBOUNDING') {
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 6) {
+          p.trail.shift();
+        }
+      } else if (p.trail.length > 0) {
+        p.trail.length = 0;
+      }
+
       if (result.event) {
         events.push({
           ...result,

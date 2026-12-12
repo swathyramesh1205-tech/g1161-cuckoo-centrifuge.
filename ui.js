@@ -784,6 +784,21 @@ export class GameUI {
 
   _renderOreParticles(ctx) {
     for (const p of this.engine.oreSystem.particles) {
+      // Motion trail during radial separation or rebound
+      if (p.trail && p.trail.length > 1) {
+        ctx.save();
+        for (let i = 0; i < p.trail.length - 1; i++) {
+          const pt = p.trail[i];
+          const alpha = ((i + 1) / p.trail.length) * 0.35;
+          ctx.fillStyle = p.status === 'REBOUNDING' ? `rgba(239, 68, 68, ${alpha})` : p.highlight;
+          ctx.globalAlpha = p.status === 'REBOUNDING' ? 1 : alpha;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, p.radius * (0.35 + (i / p.trail.length) * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rotation);
