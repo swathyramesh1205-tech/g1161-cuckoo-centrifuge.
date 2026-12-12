@@ -990,12 +990,12 @@ export class GameUI {
     ctx.fillStyle = tempColor;
     ctx.font = '700 13px "JetBrains Mono", monospace';
     ctx.fillText(`${Math.round(thermal.currentTemp)}°C`, 718, 31);
+    const radiusDeltaPct = Math.round((thermal.radiusMultiplier - 1) * 100);
+    const shiftLabel = thermal.enabled
+      ? `${thermal.phase} (${radiusDeltaPct >= 0 ? '+' : ''}${radiusDeltaPct}% R)`
+      : 'STABLE (0% R)';
     ctx.font = '600 10px "JetBrains Mono", monospace';
-    ctx.fillText(
-      thermal.enabled ? thermal.phase : 'STABLE',
-      718,
-      49
-    );
+    ctx.fillText(shiftLabel, 718, 49);
 
     // 4. Cuckoo Weight Warning Pill
     const hasCuckoo = this.engine.cuckoo.weights.length > 0;
@@ -1073,17 +1073,18 @@ export class GameUI {
 
     if (active) {
       const opt = active.getEffectiveOptimalRange(thermal);
+      const accel = Math.round(active.getCentrifugalAccel());
       ctx.fillStyle = '#f5e9cf';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.fillText(
-        `Speed: ${Math.round(active.actualRPM)} RPM | ω: ${active.angularVelocity.toFixed(2)} rad/s`,
+        `${Math.round(active.actualRPM)} RPM | ω:${active.angularVelocity.toFixed(2)} | a:${accel}`,
         28,
         629
       );
       ctx.fillStyle = '#86efac';
       ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.fillText(
-        `Optimal Band: ${opt.minRPM}–${opt.maxRPM} RPM${
+        `Optimal: ${opt.minRPM}–${opt.maxRPM} RPM${
           active.requiredDirection === 1
             ? ' (CW Req)'
             : active.requiredDirection === -1
