@@ -150,9 +150,16 @@ export class SoundFX {
   playThermalShift(isHot) {
     if (isHot) {
       this._tone({ freq: 260, endFreq: 520, duration: 0.28, type: 'triangle', gain: 0.1 });
+      this._tone({ freq: 390, endFreq: 780, duration: 0.22, type: 'sine', gain: 0.05, delay: 0.05 });
     } else {
       this._tone({ freq: 520, endFreq: 240, duration: 0.28, type: 'triangle', gain: 0.1 });
+      this._tone({ freq: 780, endFreq: 360, duration: 0.22, type: 'sine', gain: 0.05, delay: 0.05 });
     }
+  }
+
+  playSyncBonus() {
+    this._tone({ freq: 587.33, duration: 0.12, type: 'sine', gain: 0.12 });
+    this._tone({ freq: 880.0, duration: 0.16, type: 'triangle', gain: 0.11, delay: 0.06 });
   }
 
   playLevelComplete() {

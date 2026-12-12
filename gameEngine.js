@@ -299,6 +299,7 @@ export class GameEngine {
           this.score = Math.max(0, this.baseScore - this.penaltyTotal);
           const midX = incompleteNodes.reduce((s, c) => s + c.x, 0) / incompleteNodes.length;
           const midY = incompleteNodes.reduce((s, c) => s + c.y, 0) / incompleteNodes.length;
+          this.effects.sound.playSyncBonus();
           this.effects.emitSparks(midX, midY, '#fde047', 10, 85);
           this.effects.emitPopup(midX, midY - 24, '+20 GEAR SYNC!', '#fde047');
         }
