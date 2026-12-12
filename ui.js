@@ -407,6 +407,9 @@ export class GameUI {
     this._drawGear(ctx, 1125, 495, 58, 14, -this.bgTime * 0.35, 'rgba(148, 102, 34, 0.36)');
     this._drawGear(ctx, 1048, 540, 36, 10, this.bgTime * 0.56, 'rgba(184, 107, 53, 0.32)');
 
+    // Vertical brass-and-glass thermometer mounted on right attic wall
+    this._drawAtticThermometer(ctx, thermal);
+
     // Workbench horizontal shelf line
     ctx.fillStyle = '#25150c';
     ctx.fillRect(0, 558, 1280, 34);
@@ -416,6 +419,62 @@ export class GameUI {
     ctx.moveTo(0, 558);
     ctx.lineTo(1280, 558);
     ctx.stroke();
+  }
+
+  _drawAtticThermometer(ctx, thermal) {
+    const tx = 1238;
+    const topY = 175;
+    const tubeH = 185;
+    const norm = this.engine.temperature.getNormalizedTemp();
+    const mercuryColor =
+      thermal.phase === THERMAL_PHASES.EXPANSION
+        ? '#f97316'
+        : thermal.phase === THERMAL_PHASES.CONTRACTION
+        ? '#38bdf8'
+        : '#fbbf24';
+
+    ctx.save();
+    // Brass wall plate
+    ctx.fillStyle = 'rgba(34, 20, 11, 0.88)';
+    ctx.strokeStyle = '#9a7130';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(tx - 16, topY - 16, 32, tubeH + 54, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glass tube
+    ctx.fillStyle = '#0e0805';
+    ctx.beginPath();
+    ctx.roundRect(tx - 5, topY, 10, tubeH, 5);
+    ctx.fill();
+
+    // Mercury level
+    const fillH = Math.max(12, norm * (tubeH - 8));
+    ctx.fillStyle = mercuryColor;
+    ctx.shadowColor = mercuryColor;
+    ctx.shadowBlur = thermal.enabled ? 8 : 3;
+    ctx.beginPath();
+    ctx.roundRect(tx - 3.5, topY + tubeH - fillH, 7, fillH + 4, 3);
+    ctx.fill();
+
+    // Bulb
+    ctx.beginPath();
+    ctx.arc(tx, topY + tubeH + 12, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Degree tick marks
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(245, 233, 207, 0.45)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const yy = topY + (i / 5) * (tubeH - 10) + 5;
+      ctx.beginPath();
+      ctx.moveTo(tx - 10, yy);
+      ctx.lineTo(tx - 6, yy);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   _drawAntiqueWallClock(ctx, cx, cy, r) {
