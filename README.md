@@ -52,7 +52,7 @@ Calibrate each centrifuge's rotation speed (**RPM**) and direction (**CW / CCW**
 | Input | Action |
 | --- | --- |
 | **Click Centrifuge** / `1` `2` `3` / `Tab` / `W` `S` / `↑` `↓` | Select active centrifuge node |
-| **Drag Speed Slider** / `+` `-` / `A` `D` / `←` `→` | Adjust target drum RPM (`0–120 RPM`) |
+| **Drag Speed Slider** / **Mouse Wheel** / `+` `-` / `A` `D` / `←` `→` | Adjust target drum RPM (`0–120 RPM`, hold `Shift` + wheel for `±1 RPM`) |
 | **Start / Stop Button** / `Space` | Start or brake the selected drum |
 | **CW / CCW Button** / `R` | Reverse rotation direction |
 | **Pause Button** / `P` / `Esc` | Pause or resume simulation |
@@ -77,6 +77,17 @@ All modules reside in the repository root using standard ES6 modules:
 - `controls.js` — Responsive mouse coordinate mapping, slider drag, and keyboard controls
 - `effects.js` — Procedural Web Audio synthesizer and Canvas sparks/popups/dust effects
 - `ui.js` — Clockmaker attic Canvas renderer, real-time brass HUD, screen overlays, and `localStorage` `SaveSystem`
+- `tests/verify.mjs` — Automated Node.js physics, thermal, cuckoo, and 5-stage verification suite
+
+---
+
+## Running Automated Tests
+
+Verify centrifugal physics, thermal shifts, cuckoo route collisions, and all five stages locally with Node.js:
+
+```bash
+node tests/verify.mjs
+```
 
 ---
 
