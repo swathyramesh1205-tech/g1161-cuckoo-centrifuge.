@@ -224,6 +224,11 @@ export class GameUI {
       card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
 
       const starsStr = '★'.repeat(record.stars || 0) + '☆'.repeat(3 - (record.stars || 0));
+      const perfDetail = record.completed
+        ? `Best: ${record.bestScore || 0}${
+            typeof record.bestTime === 'number' ? ` • ${record.bestTime}s` : ''
+          }`
+        : `Best: ${record.bestScore || 0}`;
       card.innerHTML = `
         <div>
           <div class="level-card-top">
@@ -236,7 +241,7 @@ export class GameUI {
         <div>
           <div class="level-meta">
             <span class="stars-inline" title="Earned Stars">${starsStr}</span>
-            <span>Best: ${record.bestScore || 0}</span>
+            <span>${perfDetail}</span>
           </div>
           <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
             ${

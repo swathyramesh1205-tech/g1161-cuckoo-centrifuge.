@@ -407,14 +407,26 @@ export class GameEngine {
     }
 
     // Persist progress to localStorage
-    const prev = this.saveData.levels[lvl.number] || { completed: false, bestScore: 0, stars: 0 };
+    const prev = this.saveData.levels[lvl.number] || {
+      completed: false,
+      bestScore: 0,
+      stars: 0,
+      bestAccuracy: 0,
+      bestTime: null,
+    };
     const bestScore = Math.max(prev.bestScore || 0, finalScore);
     const bestStars = Math.max(prev.stars || 0, stars);
+    const bestAccuracy = Math.max(prev.bestAccuracy || 0, accuracy);
+    const runTime = Math.round(this.elapsedTime);
+    const bestTime =
+      typeof prev.bestTime === 'number' ? Math.min(prev.bestTime, runTime) : runTime;
 
     this.saveData.levels[lvl.number] = {
       completed: true,
       bestScore,
       stars: bestStars,
+      bestAccuracy,
+      bestTime,
     };
     this.saveData.unlockedLevel = Math.max(
       this.saveData.unlockedLevel || 1,
