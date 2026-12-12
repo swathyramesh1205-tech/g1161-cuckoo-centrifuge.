@@ -655,6 +655,21 @@ export class GameUI {
         ctx.arc(c.x, c.y, rg.outerR, 0, Math.PI * 2);
         ctx.stroke();
 
+        // Calibration notches orbiting gently on collector ring dividers
+        ctx.save();
+        ctx.strokeStyle = rc.border;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.5;
+        const tickOffset = this.bgTime * 0.25 * (r % 2 === 0 ? 1 : -1);
+        for (let t = 0; t < 8; t++) {
+          const ta = tickOffset + (t / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(c.x + Math.cos(ta) * (rg.outerR - 4), c.y + Math.sin(ta) * (rg.outerR - 4));
+          ctx.lineTo(c.x + Math.cos(ta) * rg.outerR, c.y + Math.sin(ta) * rg.outerR);
+          ctx.stroke();
+        }
+        ctx.restore();
+
         // Subtle ring element badge at bottom of each collector band
         ctx.fillStyle = rc.border;
         ctx.font = '700 10px "JetBrains Mono", monospace';
@@ -1024,6 +1039,22 @@ export class GameUI {
     this._drawHudButton(ctx, HUD_LAYOUT.pauseBtn, '⏸');
     this._drawHudButton(ctx, HUD_LAYOUT.restartBtn, '↻');
     this._drawHudButton(ctx, HUD_LAYOUT.muteBtn, this.engine.effects.sound.muted ? '🔇' : '🔊');
+
+    // Compact collector ring clarity legend under left top bar
+    ctx.save();
+    this._drawBrassPanel(ctx, 16, 74, 178, 72, 'rgba(197, 143, 54, 0.5)');
+    ctx.textAlign = 'left';
+    ctx.font = '700 10px "Cinzel", serif';
+    ctx.fillStyle = '#f0c469';
+    ctx.fillText('COLLECTOR RINGS', 26, 90);
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#e07a3c';
+    ctx.fillText('● Cu: Inner  (Low ρ)', 26, 106);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('◆ Ag: Middle (Med ρ)', 26, 121);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('⬡ Au: Outer  (High ρ)', 26, 136);
+    ctx.restore();
   }
 
   _renderTutorialAndBanners(ctx) {
