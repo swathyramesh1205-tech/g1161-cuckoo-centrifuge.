@@ -143,6 +143,7 @@ export class GameEngine {
     this.elapsedTime = 0;
     this.timeRemaining = lvl.timeLimit;
     this.warnCooldown = 0;
+    this.syncBonusTimer = 0;
 
     this.setState(GAME_STATES.PLAYING);
   }
@@ -273,6 +274,28 @@ export class GameEngine {
     }
     const avgRPM = this.centrifuges.length ? totalRPM / this.centrifuges.length : 0;
     this.effects.sound.updateAmbientSpin(avgRPM, true, dt);
+
+    // 2b. Multi-node Gear Synchronization Bonus
+    if (this.centrifuges.length > 1) {
+      const incompleteNodes = this.centrifuges.filter((c) => !c.isComplete());
+      const allOptimal =
+        incompleteNodes.length > 1 &&
+        incompleteNodes.every((c) => c.getSpeedStatus(thermalState) === 'OPTIMAL');
+      if (allOptimal) {
+        this.syncBonusTimer += dt;
+        if (this.syncBonusTimer >= 3.0) {
+          this.syncBonusTimer = 0;
+          this.baseScore += 20;
+          this.score = Math.max(0, this.baseScore - this.penaltyTotal);
+          const midX = incompleteNodes.reduce((s, c) => s + c.x, 0) / incompleteNodes.length;
+          const midY = incompleteNodes.reduce((s, c) => s + c.y, 0) / incompleteNodes.length;
+          this.effects.emitSparks(midX, midY, '#fde047', 10, 85);
+          this.effects.emitPopup(midX, midY - 24, '+20 GEAR SYNC!', '#fde047');
+        }
+      } else {
+        this.syncBonusTimer = Math.max(0, this.syncBonusTimer - dt * 0.5);
+      }
+    }
 
     // 3. Update Cuckoo Weight Obstacles
     const cuckooAlerts = this.cuckoo.update(dt);
