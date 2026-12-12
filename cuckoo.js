@@ -92,6 +92,19 @@ export class CuckooWeight {
   triggerCollisionFlash() {
     this.hitFlash = 1.0;
   }
+
+  /**
+   * Returns 0..1 progress through the clear window before the next WARNING/BLOCKING drop.
+   */
+  getCycleProgress() {
+    const t = ((this.elapsed % this.cycleDuration) + this.cycleDuration) % this.cycleDuration;
+    const clearTime = Math.max(1.5, this.cycleDuration - this.warningDuration - this.blockDuration);
+    return {
+      totalRatio: t / this.cycleDuration,
+      clearRatio: clamp(t / clearTime, 0, 1),
+      secondsUntilWarn: Math.max(0, clearTime - t),
+    };
+  }
 }
 
 export class CuckooSystem {

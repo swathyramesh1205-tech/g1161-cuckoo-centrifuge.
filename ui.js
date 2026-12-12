@@ -881,11 +881,38 @@ export class GameUI {
       ctx.fill();
       ctx.stroke();
 
-      // Little clock dial on housing
+      // Little clock dial on housing + live countdown progress arc
+      const cycleInfo = w.getCycleProgress();
       ctx.fillStyle = '#f5e9cf';
       ctx.beginPath();
-      ctx.arc(mx, my + 8, 9, 0, Math.PI * 2);
+      ctx.arc(mx, my + 8, 10, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle =
+        w.state === CUCKOO_STATE.BLOCKING
+          ? '#ef4444'
+          : w.state === CUCKOO_STATE.WARNING
+          ? '#f59e0b'
+          : '#22c55e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(
+        mx,
+        my + 8,
+        12.5,
+        -Math.PI / 2,
+        -Math.PI / 2 + cycleInfo.clearRatio * Math.PI * 2
+      );
+      ctx.stroke();
+
+      // Rotating clock hand on dial
+      const dialAngle = -Math.PI / 2 + cycleInfo.totalRatio * Math.PI * 2;
+      ctx.strokeStyle = '#1b0f07';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(mx, my + 8);
+      ctx.lineTo(mx + Math.cos(dialAngle) * 7.5, my + 8 + Math.sin(dialAngle) * 7.5);
+      ctx.stroke();
 
       // Cuckoo bird peeking out on WARNING or BLOCKING
       if (w.birdPeek > 0.05) {
