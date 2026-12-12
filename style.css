@@ -46,6 +46,18 @@ body {
   padding: 8px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .stage-container {
   position: relative;
   width: min(100%, calc((100vh - 16px) * 16 / 9));

@@ -90,8 +90,15 @@ export class GameUI {
       volumeValueLabel: document.getElementById('volumeValueLabel'),
       muteCheckbox: document.getElementById('muteCheckbox'),
       tutorialHintsCheckbox: document.getElementById('tutorialHintsCheckbox'),
+      srStatus: document.getElementById('srStatus'),
     };
     this.activeModal = null;
+  }
+
+  announceStatus(message) {
+    if (this.elements.srStatus) {
+      this.elements.srStatus.textContent = message;
+    }
   }
 
   setLoadingProgress(pct) {
@@ -145,25 +152,36 @@ export class GameUI {
       case 'MENU':
         this.updateMenuSummary();
         this.elements.menuOverlay?.classList.add('active');
+        this.announceStatus('Main menu.');
         break;
       case 'LEVEL_SELECT':
         this.renderLevelSelect();
         this.elements.levelSelectOverlay?.classList.add('active');
+        this.announceStatus('Level selection.');
         break;
       case 'PAUSED':
         this.elements.pauseOverlay?.classList.add('active');
+        this.announceStatus('Game paused.');
         break;
       case 'LEVEL_COMPLETE':
         this.elements.levelCompleteOverlay?.classList.add('active');
+        this.announceStatus('Stage separation complete.');
         break;
       case 'GAME_OVER':
         this.elements.gameOverOverlay?.classList.add('active');
+        this.announceStatus('Game over.');
         break;
       case 'VICTORY':
         this.elements.victoryOverlay?.classList.add('active');
+        this.announceStatus('All five stages complete! Victory!');
         break;
       case 'PLAYING':
       default:
+        if (this.engine.currentLevel) {
+          this.announceStatus(
+            `Playing Stage ${this.engine.currentLevel.number}: ${this.engine.currentLevel.title}`
+          );
+        }
         break;
     }
   }
