@@ -158,6 +158,23 @@ export class Centrifuge {
     return this.collected.copper + this.collected.silver + this.collected.gold;
   }
 
+  /**
+   * Returns instantaneous centrifugal acceleration at the drum rim: a_c = omega^2 * r
+   */
+  getCentrifugalAccel() {
+    return this.angularVelocity * this.angularVelocity * this.currentRadius;
+  }
+
+  /**
+   * Returns rotational inertia multiplier based on drum size and remaining unsorted ore load.
+   */
+  getInertiaFactor() {
+    const total = Math.max(1, this.getTotalTargets());
+    const remainingRatio = clamp((total - this.getTotalCollected()) / total, 0, 1);
+    const radiusScale = clamp(this.currentRadius / 62, 0.75, 1.3);
+    return radiusScale * (0.85 + remainingRatio * 0.3);
+  }
+
   getRingGeometry() {
     return RING_BOUNDS.map((b) => ({
       ...b,
@@ -189,10 +206,11 @@ export class Centrifuge {
       }
     }
 
-    // Smooth mechanical spin-up / spin-down affected by thermal friction
+    // Smooth mechanical spin-up / spin-down affected by thermal friction & drum inertia
     const desiredSignedRPM = this.isRunning ? this.targetRPM * this.direction : 0;
     const currentSignedRPM = this.angularVelocity * (60 / (Math.PI * 2));
-    const responseRate = clamp(4.8 / fMult, 2.2, 6.5);
+    const inertia = this.getInertiaFactor();
+    const responseRate = clamp(4.8 / (fMult * inertia), 2.0, 6.8);
     const nextSignedRPM = lerp(currentSignedRPM, desiredSignedRPM, Math.min(1, dt * responseRate));
 
     this.actualRPM = Math.abs(nextSignedRPM);
